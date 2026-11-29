@@ -1,0 +1,41 @@
+name: Financial OS assessment
+
+on:
+  push:
+    branches: [fix/financial-os-python-security]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python-assessment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DOCKER_SANDBOX_IMAGE: finq-mdf-sandbox-ci
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - name: Verify locked dependencies
+        run: |
+          uv lock --check
+          uv sync --frozen
+      - name: Check vulnerability database
+        run: uvx --from pip-audit==2.10.1 pip-audit --path .venv/lib/python3.12/site-packages
+      - name: Build assessment sandbox
+        run: docker build -t "$DOCKER_SANDBOX_IMAGE" -f py-src/data_formulator/sandbox/Dockerfile.sandbox .
+      - name: Verify authorization, sandbox and compatibility
+        run: >-
+          uv run --frozen python -m pytest -q
+          tests/backend/auth tests/backend/security
+          tests/backend/agents/test_client_utils.py
+          tests/backend/agents/test_client_image_strip.py
+          tests/backend/data_operations
+          tests/backend/routes/test_sample_table_pagination.py
+          tests/backend/routes/test_create_table_replace_source.py
+          tests/backend/routes/test_create_table_xls_upload.py
+          tests/backend/test_model_endpoints.py
