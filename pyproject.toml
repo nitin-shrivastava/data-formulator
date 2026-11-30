@@ -27,11 +27,8 @@ dependencies = [
     "flask-limiter",
     "openai",
     "python-dotenv",
-    # litellm 1.92+ switched to a Rust/maturin build and ships manylinux-only
-    # wheels (no win_amd64 / macosx / py3-none-any), so installs hang on
-    # Windows/macOS without a Rust toolchain. Pin to the last universal-wheel
-    # line; >=1.84.0 keeps the litellm CVE fix and allows aiohttp>=3.14.
-    "litellm>=1.84.0,<1.92",
+    # Financial OS downstream security floor, verified with the locked environment.
+    "litellm>=1.103.1,<2",
     "aiohttp>=3.14.3",
     "duckdb",
     "numpy",
@@ -110,6 +107,6 @@ dev-dependencies = [
 ]
 
 [[tool.uv.index]]
-name = "microsoft-package-feed"
-url = "https://packagefeedproxy.microsoft.io/pypi/simple"
+name = "pypi"
+url = "https://pypi.org/simple"
 default = true
