@@ -453,9 +453,9 @@ def parse_args() -> argparse.Namespace:
         help="Network interface to bind to (default: 127.0.0.1). "
              "Use 0.0.0.0 to accept connections from other machines.")
     parser.add_argument("--sandbox", type=str, default=os.environ.get('SANDBOX', 'local'),
-        choices=['local', 'docker'],
+        choices=['local', 'docker', 'finq'],
         help="Python code execution backend: 'local' (default, isolated subprocess with audit hooks), "
-             "'docker' (maximum isolation, requires Docker)")
+             "'docker' (maximum isolation, requires Docker), 'finq' (disposable network-less worker, see sandbox/finq_loader.py)")
     parser.add_argument("--disable-display-keys", action='store_true', default=False,
         help="Whether disable displaying keys in the frontend UI, recommended to turn on if you host the app not just for yourself.")
     parser.add_argument("--disable-database", action='store_true', default=False,
